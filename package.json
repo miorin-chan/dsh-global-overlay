@@ -1,13 +1,14 @@
 {
-  "name": "@miorin/dsh-dialog",
+  "name": "@miorin/dsh-global-overlay",
   "version": "0.1.0",
   "license": "MIT",
   "type": "module",
-  "description": "Shared single-dialog coordination for DeepSeek Harness client plugins.",
+  "description": "Shared global overlay coordination for DeepSeek Harness client plugins.",
   "keywords": [
     "deepseek-harness",
     "dsh",
     "dsh-plugin",
+    "overlay",
     "dialog",
     "modal",
     "react"

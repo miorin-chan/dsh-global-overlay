@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { createDialogManager, DIALOG_MODAL, getDialogManager } from '../dist/index.js'
+import { createOverlayManager, OVERLAY_MODAL, getOverlayManager } from '../dist/index.js'
 
-test('only one dialog is active and another open request switches to it', () => {
-  const manager = createDialogManager()
+test('only one overlay is active and another open request switches to it', () => {
+  const manager = createOverlayManager()
   const a = manager.register('a')
   const b = manager.register('b')
   const changes: (string | null)[] = []
@@ -13,12 +13,12 @@ test('only one dialog is active and another open request switches to it', () => 
   a.open()
   assert.equal(manager.getSnapshot(), 'a')
   assert.deepEqual([a.isOpen(), b.isOpen()], [true, false])
-  // Opening the active dialog again does not notify.
+  // Opening the active overlay again does not notify.
   a.open()
   b.open()
   assert.equal(manager.getSnapshot(), 'b')
   assert.deepEqual([a.isOpen(), b.isOpen()], [false, true])
-  // A stale close for the dialog that was replaced does not close the new one.
+  // A stale close for the overlay that was replaced does not close the new one.
   a.close()
   assert.equal(manager.getSnapshot(), 'b')
   b.toggle()
@@ -33,8 +33,8 @@ test('only one dialog is active and another open request switches to it', () => 
   assert.deepEqual(changes, ['a', 'b', null, 'b', null])
 })
 
-test('registration rejects empty and duplicate ids and unregistering closes the active dialog', () => {
-  const manager = createDialogManager()
+test('registration rejects empty and duplicate ids and unregistering closes the active overlay', () => {
+  const manager = createOverlayManager()
   assert.throws(() => manager.register(''), TypeError)
   assert.throws(() => manager.register('   '), TypeError)
   const a = manager.register('a')
@@ -58,8 +58,8 @@ test('registration rejects empty and duplicate ids and unregistering closes the 
   next.dispose()
 })
 
-test('unknown dialog ids do not open, toggle, or close anything', () => {
-  const manager = createDialogManager()
+test('unknown overlay ids do not open, toggle, or close anything', () => {
+  const manager = createOverlayManager()
   const a = manager.register('a')
   manager.open('missing')
   manager.toggle('missing')
@@ -84,7 +84,7 @@ test('switching retains the original focus target and closing restores it once',
   } }
   t.after(() => { delete (globalThis as { document?: unknown }).document })
   Object.assign(globalThis, { document })
-  const manager = createDialogManager()
+  const manager = createOverlayManager()
   const a = manager.register('a')
   const b = manager.register('b')
   a.open()
@@ -103,7 +103,7 @@ test('a close followed by another open before restore keeps the original focus t
   const frames: (() => void)[] = []
   let focused: string[] = []
   const origin = { isConnected: true, focus() { focused.push('origin') } }
-  const dialog = { isConnected: true, focus() { focused.push('dialog') } }
+  const overlay = { isConnected: true, focus() { focused.push('overlay') } }
   const document = { activeElement: origin, defaultView: {
     requestAnimationFrame(callback: () => void) {
       frames.push(callback)
@@ -113,13 +113,13 @@ test('a close followed by another open before restore keeps the original focus t
   } }
   t.after(() => { delete (globalThis as { document?: unknown }).document })
   Object.assign(globalThis, { document })
-  const manager = createDialogManager()
+  const manager = createOverlayManager()
   const a = manager.register('a')
   a.open()
   assert.equal(frames.length, 0)
   a.close()
   assert.equal(frames.length, 1)
-  document.activeElement = dialog
+  document.activeElement = overlay
   a.open()
   assert.equal(frames.length, 0)
   a.close()
@@ -141,7 +141,7 @@ test('restoreFocus false hands focus to another surface and clears the saved ori
   } }
   t.after(() => { delete (globalThis as { document?: unknown }).document })
   Object.assign(globalThis, { document })
-  const manager = createDialogManager()
+  const manager = createOverlayManager()
   const a = manager.register('a')
   a.open()
   a.close({ restoreFocus: false })
@@ -174,7 +174,7 @@ test('a disconnected origin falls back only when focus would otherwise stay on t
   }
   t.after(() => { delete (globalThis as { document?: unknown }).document })
   Object.assign(globalThis, { document })
-  const manager = createDialogManager()
+  const manager = createOverlayManager()
   const a = manager.register('a', { fallbackFocus: () => { fallback++ } })
   a.open()
   document.activeElement = body
@@ -191,6 +191,6 @@ test('a disconnected origin falls back only when focus would otherwise stay on t
 })
 
 test('the page-wide manager is shared and the shortcut scope is stable', () => {
-  assert.equal(getDialogManager(), getDialogManager())
-  assert.equal(DIALOG_MODAL, 'dsh-dialog')
+  assert.equal(getOverlayManager(), getOverlayManager())
+  assert.equal(OVERLAY_MODAL, 'dsh-global-overlay')
 })

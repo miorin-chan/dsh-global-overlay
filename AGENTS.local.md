@@ -1,15 +1,15 @@
 # AGENTS.local
 
-Project rules for `@miorin/dsh-dialog`.
+Project rules for `@miorin/dsh-global-overlay`.
 This file supplements [AGENTS.md](AGENTS.md); read that file first.
 Where the two conflict, this file wins.
 
 ## Scope
 
-- This package is a build-time client library for coordinating mutually exclusive DSH dialogs, not a DSH plugin.
+- This package is a build-time client library for coordinating mutually exclusive DSH overlays, not a DSH plugin.
   Keep it within the scope and invariants recorded in [DESIGN.md](DESIGN.md).
 - Keep DSH-specific shortcut scope naming and `shell.overlay` integration in consumer plugins.
-  This package owns only shared dialog state, provider outlets, focus handoff, and the shared modal scope constant.
+  This package owns only shared overlay state, provider outlets, focus handoff, and the shared modal scope constant.
 
 ## Project documentation
 

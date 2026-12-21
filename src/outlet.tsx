@@ -1,18 +1,18 @@
 import { useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
-import type { DialogHandle } from './manager.js'
+import type { OverlayHandle } from './manager.js'
 
-/** Whether one registered dialog is the active dialog. */
-export function useDialogOpen(dialog: DialogHandle): boolean {
-  return useSyncExternalStore(dialog.subscribe, dialog.isOpen, dialog.isOpen)
+/** Whether one registered overlay is the active overlay. */
+export function useOverlayOpen(overlay: OverlayHandle): boolean {
+  return useSyncExternalStore(overlay.subscribe, overlay.isOpen, overlay.isOpen)
 }
 
-export interface DialogOutletProps {
-  readonly dialog: DialogHandle
+export interface OverlayOutletProps {
+  readonly overlay: OverlayHandle
   readonly children: ReactNode
 }
 
-/** Render dialog content only while its provider is the active dialog. */
-export function DialogOutlet({ dialog, children }: DialogOutletProps): ReactNode {
-  return useDialogOpen(dialog) ? children : null
+/** Render overlay content only while its provider is the active overlay. */
+export function OverlayOutlet({ overlay, children }: OverlayOutletProps): ReactNode {
+  return useOverlayOpen(overlay) ? children : null
 }

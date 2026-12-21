@@ -1,52 +1,52 @@
 /**
- * Shared single-dialog coordination across independently bundled DSH plugins.
+ * Shared single-overlay coordination across independently bundled DSH plugins.
  *
  * Each plugin inlines this package into its own client bundle, so the manager
  * lives on a namespaced `Symbol.for` slot of `globalThis`. Providers register
- * a dialog id and render their content only while that id is active.
+ * an overlay id and render their content only while that id is active.
  */
 
-/** The DSH shortcut modal scope shared by every managed dialog. */
-export const DIALOG_MODAL = 'dsh-dialog'
+/** The DSH shortcut modal scope shared by every managed overlay. */
+export const OVERLAY_MODAL = 'dsh-global-overlay'
 
-export interface DialogCloseOptions {
+export interface OverlayCloseOptions {
   /**
-   * Restore focus captured before the first dialog opened. Set to `false` when
+   * Restore focus captured before the first overlay opened. Set to `false` when
    * another surface, such as the archived-session viewer, takes focus itself.
    */
   readonly restoreFocus?: boolean
 }
 
-export interface DialogOptions {
+export interface OverlayOptions {
   /**
-   * Runs after a close returns to the no-dialog state when the original focus
+   * Runs after a close returns to the no-overlay state when the original focus
    * target is gone and focus would otherwise stay on the page body.
    */
   readonly fallbackFocus?: () => void
 }
 
-export interface DialogHandle {
+export interface OverlayHandle {
   readonly id: string
   readonly open: () => void
-  readonly close: (options?: DialogCloseOptions) => void
-  readonly toggle: (options?: DialogCloseOptions) => void
+  readonly close: (options?: OverlayCloseOptions) => void
+  readonly toggle: (options?: OverlayCloseOptions) => void
   readonly isOpen: () => boolean
   readonly subscribe: (listener: () => void) => () => void
   readonly dispose: () => void
 }
 
-export interface DialogManager {
-  /** The active dialog id, or `null` when none is open. */
+export interface OverlayManager {
+  /** The active overlay id, or `null` when none is open. */
   readonly getSnapshot: () => string | null
   readonly subscribe: (listener: () => void) => () => void
-  readonly register: (id: string, options?: DialogOptions) => DialogHandle
+  readonly register: (id: string, options?: OverlayOptions) => OverlayHandle
   readonly open: (id: string) => void
-  readonly close: (id?: string, options?: DialogCloseOptions) => void
-  readonly toggle: (id: string, options?: DialogCloseOptions) => void
+  readonly close: (id?: string, options?: OverlayCloseOptions) => void
+  readonly toggle: (id: string, options?: OverlayCloseOptions) => void
 }
 
 interface Registration {
-  readonly options: DialogOptions
+  readonly options: OverlayOptions
 }
 
 interface FocusTarget {
@@ -80,7 +80,7 @@ function scheduleRestore(document: Document | undefined, callback: () => void): 
   return { cancel() {} }
 }
 
-export function createDialogManager(): DialogManager {
+export function createOverlayManager(): OverlayManager {
   const registrations = new Map<string, Registration>()
   const listeners = new Set<() => void>()
   let active: string | null = null
@@ -98,9 +98,9 @@ export function createDialogManager(): DialogManager {
     restore = undefined
   }
 
-  function register(id: string, options: DialogOptions = {}): DialogHandle {
-    if (typeof id !== 'string' || id.trim() === '') throw new TypeError('dialog id must be a non-empty string')
-    if (registrations.has(id)) throw new Error(`dialog "${id}" is already registered`)
+  function register(id: string, options: OverlayOptions = {}): OverlayHandle {
+    if (typeof id !== 'string' || id.trim() === '') throw new TypeError('overlay id must be a non-empty string')
+    if (registrations.has(id)) throw new Error(`overlay "${id}" is already registered`)
     const entry: Registration = { options }
     registrations.set(id, entry)
     let disposed = false
@@ -134,7 +134,7 @@ export function createDialogManager(): DialogManager {
   function open(id: string): void {
     if (!registrations.has(id) || active === id) return
     if (active === null) {
-      // A pending close restoration still owns the origin captured for this dialog session.
+      // A pending close restoration still owns the origin captured for this overlay session.
       if (restore === undefined) {
         const focused = currentDocument()?.activeElement ?? null
         origin = focusable(focused) ? focused : null
@@ -145,7 +145,7 @@ export function createDialogManager(): DialogManager {
     notify()
   }
 
-  function close(id?: string, options: DialogCloseOptions = {}): void {
+  function close(id?: string, options: OverlayCloseOptions = {}): void {
     if (active === null || (id !== undefined && id !== active)) return
     const closing = active
     const fallback = registrations.get(closing)?.options.fallbackFocus
@@ -173,7 +173,7 @@ export function createDialogManager(): DialogManager {
     })
   }
 
-  function toggle(id: string, options?: DialogCloseOptions): void {
+  function toggle(id: string, options?: OverlayCloseOptions): void {
     if (!registrations.has(id)) return
     if (active === id) close(id, options)
     else open(id)
@@ -189,13 +189,13 @@ export function createDialogManager(): DialogManager {
   }
 }
 
-const MANAGER_KEY = Symbol.for('@miorin/dsh-dialog/manager/v1')
+const MANAGER_KEY = Symbol.for('@miorin/dsh-global-overlay/manager/v1')
 
 /**
- * The dialog manager shared by every plugin copied into this page.
+ * The overlay manager shared by every plugin copied into this page.
  * @returns the page-wide manager.
  */
-export function getDialogManager(): DialogManager {
-  const scope = globalThis as Record<symbol, DialogManager | undefined>
-  return scope[MANAGER_KEY] ??= createDialogManager()
+export function getOverlayManager(): OverlayManager {
+  const scope = globalThis as Record<symbol, OverlayManager | undefined>
+  return scope[MANAGER_KEY] ??= createOverlayManager()
 }

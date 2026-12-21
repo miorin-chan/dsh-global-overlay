@@ -1,10 +1,10 @@
 export {
-  DIALOG_MODAL,
-  createDialogManager,
-  getDialogManager,
-  type DialogCloseOptions,
-  type DialogHandle,
-  type DialogManager,
-  type DialogOptions,
+  OVERLAY_MODAL,
+  createOverlayManager,
+  getOverlayManager,
+  type OverlayCloseOptions,
+  type OverlayHandle,
+  type OverlayManager,
+  type OverlayOptions,
 } from './manager.js'
-export { DialogOutlet, useDialogOpen, type DialogOutletProps } from './outlet.js'
+export { OverlayOutlet, useOverlayOpen, type OverlayOutletProps } from './outlet.js'

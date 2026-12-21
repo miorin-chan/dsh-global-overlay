@@ -3,18 +3,18 @@ import { test } from 'node:test'
 import { JSDOM } from 'jsdom'
 import { act, createElement as h } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createDialogManager, DialogOutlet, useDialogOpen, type DialogHandle } from '../dist/index.js'
+import { createOverlayManager, OverlayOutlet, useOverlayOpen, type OverlayHandle } from '../dist/index.js'
 
 const { window } = new JSDOM('<body/>', { url: 'https://example.invalid/' })
 const { document } = window
 Object.assign(globalThis, { window, document, IS_REACT_ACT_ENVIRONMENT: true })
 
-function Dialog({ dialog, label }: { dialog: DialogHandle, label: string }) {
-  return h('div', { 'data-open': useDialogOpen(dialog) ? 'true' : 'false' }, label)
+function OverlayContent({ overlay, label }: { overlay: OverlayHandle, label: string }) {
+  return h('div', { 'data-open': useOverlayOpen(overlay) ? 'true' : 'false' }, label)
 }
 
-test('DialogOutlet mounts only the active provider and updates on switches', async (t) => {
-  const manager = createDialogManager()
+test('OverlayOutlet mounts only the active provider and updates on switches', async (t) => {
+  const manager = createOverlayManager()
   const a = manager.register('a')
   const b = manager.register('b')
   const root = createRoot(document.body)
@@ -24,8 +24,8 @@ test('DialogOutlet mounts only the active provider and updates on switches', asy
 
   await act(async () => {
     root.render(h('div', null,
-      h(DialogOutlet, { dialog: a, children: h(Dialog, { dialog: a, label: 'A' }) }),
-      h(DialogOutlet, { dialog: b, children: h(Dialog, { dialog: b, label: 'B' }) }),
+      h(OverlayOutlet, { overlay: a, children: h(OverlayContent, { overlay: a, label: 'A' }) }),
+      h(OverlayOutlet, { overlay: b, children: h(OverlayContent, { overlay: b, label: 'B' }) }),
     ))
   })
   assert.equal(document.body.textContent, '')

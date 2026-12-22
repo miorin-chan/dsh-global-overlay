@@ -43,7 +43,7 @@ ctx.shortcuts.register({
 
 浮层根元素声明 `data-shortcut-modal={OVERLAY_MODAL}`（原生 `Modal` 使用 `shortcutModal={OVERLAY_MODAL}`）。
 关闭时若要把焦点交给其他界面，向 `close()` 传入 `{ restoreFocus: false }`。
-来源焦点已断开且有特定回退控件时，注册时提供 `fallbackFocus`。
+打开浮层的控件已从页面移除、且有特定回退控件时，注册时提供 `fallbackFocus`。
 
 ## 开发
 

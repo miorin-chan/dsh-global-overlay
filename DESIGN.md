@@ -21,16 +21,24 @@
 只有激活的提供方会挂载内容；切换或关闭会卸载原内容，因此浮层内部的焦点、订阅与键盘监听随组件生命周期释放。
 新的工作区浮层沿用同样的注册、出口与快捷键接入方式。
 
-**统一快捷键作用域**：管理器导出 `OVERLAY_MODAL`（`dsh-global-overlay`）作为所有受管浮层的快捷键作用域。
+**统一快捷键作用域与注册辅助**：管理器导出 `OVERLAY_MODAL`（`dsh-global-overlay`）作为所有受管浮层的快捷键作用域。
 浮层在自身根元素声明这个作用域，快捷键命令把它加入允许的模态列表。
 这样切换器快捷键能在中控台打开时切换到会话或工作区弹窗，中控台快捷键也能在切换器打开时呼出中控台，
 无需知道具体提供方是谁。
+`./shortcuts` 子路径（同时从包根重导出）提供不依赖 React 与 `@deepseek-ai/*` 的辅助函数：
+`crossPlatformDefaults` 展开三个桌面平台槽位，
+默认补充 `web:macos` 与 `web:windows`（`web:linux` 需显式传 `webLinux: true`，`web: false` 时仅保留桌面槽位）；
+`OVERLAY_SHORTCUT_MODALS` 与 `OVERLAY_SHORTCUT_REGIONS` 给出共享模态与聚焦区域默认值；
+`isOverlayShortcutContext` 排除 `terminal` 区域并放行空模态、`sidebar`、`OVERLAY_MODAL` 与额外模态；
+`registerShortcutWithFallback` 与 `registerOverlayShortcut` 在首次注册抛出异常且默认值非空时回调 `onConflict`
+并以 `defaults: {}` 重试，重试失败或禁用回退时回调 `onError` 并返回空释放函数。
 
 **焦点交接**：从无浮层进入首个浮层时记录当前焦点元素；浮层之间切换时保留这个来源；回到无浮层状态后在下一帧恢复来源焦点。
 若来源已断开且焦点落在页面主体，调用关闭方注册的 `fallbackFocus`。
 需要把焦点交给其他界面（例如归档会话查看器）时，关闭可传 `restoreFocus: false`。
 
-**分发与共享**：消费者将本包列为 `devDependencies`，构建时内联进各自的 `client.js`，`react` 保持外置。
+**分发与共享**：消费者将本包列为 `devDependencies`，构建时内联进各自的 `client.js`，
+`react` 保持外置并标记为可选 peer dependency（仅使用 `./shortcuts` 时无需 React）。
 管理器对象存放在 `globalThis` 的命名空间符号上，所以同一页面里独立打包的插件副本共用同一状态。
 未引入本包的插件不受影响，停用一个提供方也不会留下已注册的浮层。
 
@@ -45,3 +53,6 @@
 | 快捷键作用域 | 所有受管浮层使用同一个 `dsh-global-overlay` 模态作用域；提供方代码不硬编码其他浮层的 ID。 |
 | 焦点往返 | 从页面打开浮层后切换再关闭，焦点回到最初控件；来源失效时执行提供方回退；主动交接时可跳过恢复。 |
 | 独立打包 | 两个各自内联本包的插件共享同一激活状态；`react` 不被打包进产物。 |
+| 快捷键默认与上下文 | `crossPlatformDefaults` 默认生成 5 槽，`webLinux: true` 生成 6 槽，`web: false` 仅生成 3 个桌面槽；`isOverlayShortcutContext` 放行受管作用域与 `extraModals`，拒绝 `terminal` 与外部模态。 |
+| 冲突回退 | 注册抛错且 `defaults` 非空时先调用 `onConflict` 再以 `defaults: {}` 重试；二次失败、禁用回退或原 `defaults` 为空时调用 `onError` 并返回空释放函数。 |
+| 子路径隔离 | `dist/shortcuts.js` 不导入 `react`；发布声明文件不包含 `@deepseek-ai/` 引用。 |

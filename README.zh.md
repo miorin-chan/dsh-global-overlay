@@ -2,11 +2,11 @@
 
 [English](README.md) | 中文
 
-供 DeepSeek Harness 客户端插件复用的全局独占浮层协调包。
+供 DeepSeek Harness 客户端插件复用的全局独占浮层协调与跨平台快捷键注册辅助包。
 
 页面级管理器保证同一时刻只有一个浮层处于激活状态；其他提供方请求打开时自动切换，
 所有受管浮层共用一个 DSH 快捷键模态作用域。
-不变量、内容提供方边界与焦点交接规则见 [DESIGN.md](DESIGN.md)。
+不变量、内容提供方边界、快捷键辅助规则与焦点交接规则见 [DESIGN.md](DESIGN.md)。
 
 ## 安装
 
@@ -30,16 +30,25 @@ ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overla
   <OverlayOutlet overlay={overlay}>
     <MyDialog onClose={() => overlay.close()} />
   </OverlayOutlet>))
+```
 
-// 快捷键命令允许共享模态作用域，并切换自己的浮层：
-ctx.shortcuts.register({
-  /* ... */
-  modals: ['sidebar', OVERLAY_MODAL],
-  resolve: context => [null, 'sidebar', OVERLAY_MODAL].includes(context.modal)
-    ? { status: 'handled', run: overlay.toggle }
-    : { status: 'pass' },
+注册接受共享模态作用域、并在冲突时回退为未绑定的快捷键：
+
+```ts
+import { registerOverlayShortcut } from '@miorin/dsh-global-overlay/shortcuts'
+
+const stopShortcut = registerOverlayShortcut(ctx.shortcuts, {
+  id: 'my-dialog.toggle',
+  label: 'Toggle dialog',
+  binding: 'Mod+Shift+O',
+  run: overlay.toggle,
 })
 ```
+
+`./shortcuts` 子路径不依赖 React（`react` 为可选 peer dependency），导出 `crossPlatformDefaults`、
+`OVERLAY_SHORTCUT_MODALS`、`OVERLAY_SHORTCUT_REGIONS`、`isOverlayShortcutContext`、
+`registerShortcutWithFallback` 与 `registerOverlayShortcut`。
+所有快捷键辅助函数与类型同时从根入口 `@miorin/dsh-global-overlay` 重导出。
 
 浮层根元素声明 `data-shortcut-modal={OVERLAY_MODAL}`（原生 `Modal` 使用 `shortcutModal={OVERLAY_MODAL}`）。
 关闭时若要把焦点交给其他界面，向 `close()` 传入 `{ restoreFocus: false }`。

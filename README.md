@@ -2,11 +2,11 @@
 
 English | [简体中文](README.zh.md)
 
-Shared global overlay coordination for DeepSeek Harness client plugins.
+Shared global overlay coordination and cross-platform shortcut registration helpers for DeepSeek Harness client plugins.
 
 A page-wide manager keeps one overlay active at a time, switches when another provider opens,
 and lets every managed overlay share one DSH shortcut modal scope.
-See [DESIGN.md](DESIGN.md) for the invariants and focus handoff rules.
+See [DESIGN.md](DESIGN.md) for the invariants, shortcut helper rules, and focus handoff behavior.
 
 ## Installation
 
@@ -31,16 +31,25 @@ ctx.slots.inject('shell.overlay', () => ctx.slots.register({ name: 'shell.overla
   <OverlayOutlet overlay={overlay}>
     <MyDialog onClose={() => overlay.close()} />
   </OverlayOutlet>))
+```
 
-// Shortcut commands accept the shared modal scope and toggle their own overlay:
-ctx.shortcuts.register({
-  /* ... */
-  modals: ['sidebar', OVERLAY_MODAL],
-  resolve: context => [null, 'sidebar', OVERLAY_MODAL].includes(context.modal)
-    ? { status: 'handled', run: overlay.toggle }
-    : { status: 'pass' },
+Register a shortcut that accepts the shared modal scope and falls back to unbound on conflict:
+
+```ts
+import { registerOverlayShortcut } from '@miorin/dsh-global-overlay/shortcuts'
+
+const stopShortcut = registerOverlayShortcut(ctx.shortcuts, {
+  id: 'my-dialog.toggle',
+  label: 'Toggle dialog',
+  binding: 'Mod+Shift+O',
+  run: overlay.toggle,
 })
 ```
+
+The `./shortcuts` subpath has no React dependency (`react` is an optional peer dependency)
+and exports `crossPlatformDefaults`, `OVERLAY_SHORTCUT_MODALS`, `OVERLAY_SHORTCUT_REGIONS`,
+`isOverlayShortcutContext`, `registerShortcutWithFallback`, and `registerOverlayShortcut`.
+All shortcut helpers and types are also re-exported from the root `@miorin/dsh-global-overlay` entry.
 
 The overlay root should declare `data-shortcut-modal={OVERLAY_MODAL}` (native `Modal`
 accepts `shortcutModal={OVERLAY_MODAL}`).

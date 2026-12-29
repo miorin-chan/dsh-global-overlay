@@ -1,6 +1,6 @@
 {
   "name": "@miorin/dsh-global-overlay",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "type": "module",
   "description": "Shared global overlay coordination and cross-platform shortcut registration helpers for DeepSeek Harness client plugins.",

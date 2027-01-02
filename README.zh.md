@@ -56,5 +56,5 @@ const stopShortcut = registerOverlayShortcut(ctx.shortcuts, {
 
 ## 开发
 
-运行 `pnpm install --frozen-lockfile` 与 `npm run check`。
+运行 `pnpm install --frozen-lockfile` 与 `pnpm run check`。
 构建产物写入 `dist/`；消费插件从该目录内联本包，运行时使用 DSH 提供的 React。

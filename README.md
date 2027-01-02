@@ -58,5 +58,5 @@ Register `{ fallbackFocus }` when the closed overlay has a specific fallback con
 
 ## Development
 
-Run `pnpm install --frozen-lockfile` and `npm run check`.
+Run `pnpm install --frozen-lockfile` and `pnpm run check`.
 The build writes `dist/`; consumers bundle `@miorin/dsh-global-overlay` from there with React supplied by DSH.
